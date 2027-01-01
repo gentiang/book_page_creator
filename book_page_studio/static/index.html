@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book Page Studio</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div>
+      <p class="eyebrow">Local, exact-text typesetting</p>
+      <h1>Book Page Studio</h1>
+      <p class="subtitle">Turn typed text or reader screenshots into verified A4 portrait PNG pages. Nothing is uploaded to a cloud service.</p>
+    </div>
+    <span class="local-badge">127.0.0.1 only</span>
+  </header>
+
+  <main class="workspace">
+    <div class="controls">
+      <section class="panel" aria-labelledby="source-heading">
+        <div class="section-heading">
+          <span class="step">1</span>
+          <div>
+            <h2 id="source-heading">Source and exact boundaries</h2>
+            <p>Select screenshots in reading order, or paste text. OCR is always an editable draft.</p>
+          </div>
+        </div>
+
+        <label class="field-label" for="images">Book-reader screenshots</label>
+        <input id="images" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+        <div class="button-row">
+          <button id="upload-button" type="button" class="secondary">Upload images</button>
+          <span id="upload-limits" class="hint"></span>
+        </div>
+        <div id="upload-status" class="status" aria-live="polite"></div>
+        <div id="upload-list" class="upload-list"></div>
+        <p id="ocr-fallback" class="notice hidden">OCR is unavailable. Use the manual transcription area below; the app will not guess unclear words.</p>
+
+        <label class="field-label" for="source-text">Editable transcription or typed text</label>
+        <textarea id="source-text" rows="12" placeholder="Paste or transcribe the source here. Use blank lines between paragraphs. Single line breaks are treated as printed line wraps."></textarea>
+        <p class="hint">Single newlines are joined as printed wraps. Blank lines preserve paragraphs. Every line-end hyphen requires your explicit remove/keep decision.</p>
+
+        <div class="field-grid">
+          <label>Inclusive start phrase
+            <input id="start-phrase" type="text" autocomplete="off" placeholder="Exact first words">
+          </label>
+          <label>Inclusive end phrase
+            <input id="end-phrase" type="text" autocomplete="off" placeholder="Exact final words">
+          </label>
+        </div>
+        <p class="hint">Phrases are case-sensitive and must each occur exactly once in the source.</p>
+        <button id="prepare-button" type="button" class="secondary">Review passage</button>
+        <div id="prepare-status" class="status" aria-live="polite"></div>
+        <div id="hyphen-review" class="hyphen-review hidden"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="metadata-heading">
+        <div class="section-heading">
+          <span class="step">2</span>
+          <div>
+            <h2 id="metadata-heading">Confirmed metadata</h2>
+            <p>Enter every value yourself. Metadata is never inferred from screenshots or OCR.</p>
+          </div>
+        </div>
+        <div class="field-grid metadata-grid">
+          <label>Book title
+            <input id="book-title" type="text" autocomplete="off">
+          </label>
+          <label>Author
+            <input id="author" type="text" autocomplete="off">
+          </label>
+          <label>Year of writing
+            <input id="year" type="text" autocomplete="off" placeholder="For example, 1897">
+          </label>
+          <label>Chapter
+            <input id="chapter" type="text" autocomplete="off">
+          </label>
+        </div>
+        <label class="bottom-margin">Configurable bottom whitespace (px)
+          <input id="bottom-margin" type="number" min="120" max="600" step="20" value="240">
+        </label>
+      </section>
+
+      <section class="panel" aria-labelledby="confirm-heading">
+        <div class="section-heading">
+          <span class="step">3</span>
+          <div>
+            <h2 id="confirm-heading">Review and explicitly confirm</h2>
+            <p>Rendering stays locked until the prepared text and all three confirmations are present.</p>
+          </div>
+        </div>
+        <label class="field-label">Final normalized passage</label>
+        <pre id="normalized-text" class="normalized-text">No passage prepared yet.</pre>
+        <div class="confirmations">
+          <label><input id="confirm-metadata" type="checkbox"> I confirm the book title, author, year, and chapter.</label>
+          <label><input id="confirm-boundaries" type="checkbox"> I confirm the inclusive start/end boundaries and reading order.</label>
+          <label><input id="confirm-text" type="checkbox" disabled> I confirm every word, punctuation mark, hyphen decision, and paragraph break in the final text.</label>
+        </div>
+        <button id="render-button" type="button" class="primary" disabled>Verify and render PNG pages</button>
+        <div id="render-status" class="status" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <aside class="preview-column" aria-labelledby="preview-heading">
+      <div class="preview-sticky">
+        <div class="preview-heading-row">
+          <div>
+            <p class="eyebrow">Proof</p>
+            <h2 id="preview-heading">Page preview</h2>
+          </div>
+          <span id="preview-mode" class="hint">Browser approximation</span>
+        </div>
+        <div id="browser-preview" class="page-preview">
+          <div class="preview-header">
+            <div id="preview-title" class="preview-title">Book title</div>
+            <div id="preview-author" class="preview-author">Author</div>
+            <div id="preview-year" class="preview-year">Year</div>
+            <div id="preview-chapter" class="preview-chapter">Chapter</div>
+          </div>
+          <div id="preview-body" class="preview-body">Prepare a passage to see its text here. Final wrapping and pagination are computed only after confirmation.</div>
+        </div>
+        <div id="rendered-previews" class="rendered-previews"></div>
+        <section id="results" class="results hidden" aria-labelledby="results-heading">
+          <h3 id="results-heading">Verified PNG downloads</h3>
+          <div id="verification-summary" class="verification-summary"></div>
+          <div id="download-list" class="download-list"></div>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <p>PNG only · 1654 × 2339 px · 200 DPI · 52 px body text · 76 px line spacing</p>
+    <p>Temporary local sessions expire after two hours of inactivity. Original uploads remain unchanged until cleanup.</p>
+  </footer>
+</body>
+</html>
